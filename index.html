@@ -137,6 +137,20 @@
             animation: pulse-glow 9s ease-in-out infinite;
         }
 
+        /* Main headings: non-linear random drop + bounce */
+        .heading-drop {
+            opacity: 0;
+            transform: translate3d(var(--drop-x, 0px), var(--drop-y, -140px), 0) rotate(var(--drop-rot, 0deg));
+            transition: transform var(--drop-dur, 900ms) cubic-bezier(0.34, 1.56, 0.64, 1) var(--drop-delay, 0ms),
+                        opacity calc(var(--drop-dur, 900ms) * 0.55) ease-out var(--drop-delay, 0ms);
+            will-change: transform, opacity;
+        }
+
+        .heading-drop.is-landed {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) rotate(0deg);
+        }
+
         /* Hollow Circle Cursor */
         #custom-cursor {
             position: fixed;
@@ -179,6 +193,15 @@
         @media (pointer: coarse) {
             #custom-cursor {
                 display: none !important;
+            }
+        }
+
+        /* Respect reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .heading-drop {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
             }
         }
 
@@ -263,7 +286,7 @@
                 </div>
 
                 <!-- Headline -->
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-ink dark:text-white leading-[1.1]">
+                <h1 class="heading-drop text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-ink dark:text-white leading-[1.1]">
                     <span class="sticky-item">Sahil Dakhole</span>
                 </h1>
 
@@ -320,7 +343,7 @@
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
                 <div>
                     <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Featured Work</p>
-                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Projects</span></h2>
+                    <h2 class="heading-drop text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Projects</span></h2>
                 </div>
                 <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted dark:text-zinc-400 hover:text-pastel-lavender dark:hover:text-pastel-sky transition-colors">
                     Explore all repositories
@@ -485,7 +508,7 @@
         <section id="experience" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="mb-12">
                 <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Experience</p>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Internships &amp; Experience</span></h2>
+                <h2 class="heading-drop text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Internships &amp; Experience</span></h2>
             </div>
 
             <div class="relative border-l border-ink/15 dark:border-white/10 ml-3 sm:ml-4 space-y-10">
@@ -543,7 +566,7 @@
         <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="mb-12">
                 <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Background</p>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">About Me &amp; Education</span></h2>
+                <h2 class="heading-drop text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">About Me &amp; Education</span></h2>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -592,7 +615,7 @@
         <section id="skills" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="mb-12">
                 <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Toolkit</p>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Technical Skills</span></h2>
+                <h2 class="heading-drop text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Technical Skills</span></h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -652,7 +675,7 @@
                     <!-- Left: CTA & Links -->
                     <div>
                         <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Get In Touch</p>
-                        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white mb-4"><span class="sticky-item">Let's build something intelligent.</span></h2>
+                        <h2 class="heading-drop text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white mb-4"><span class="sticky-item">Let's build something intelligent.</span></h2>
                         <p class="text-sm sm:text-base text-ink-muted dark:text-zinc-400 leading-relaxed mb-8">
                             Whether you have an Applied AI role, a computer vision project, or a research collaboration in mind—feel free to reach out.
                         </p>
@@ -819,6 +842,119 @@
             }
         });
 
+        // Main headings: randomized non-linear drop with subtle bounce
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const headings = document.querySelectorAll('.heading-drop');
+
+        function randomizeHeadingDrop(heading) {
+            const dropY = -(120 + Math.random() * 180); // -120px to -300px
+            const dropX = (Math.random() - 0.5) * 90;   // -45px to +45px
+            const dropRot = (Math.random() - 0.5) * 14; // -7deg to +7deg
+            const dur = Math.round(720 + Math.random() * 480); // 720ms to 1200ms
+            const delay = Math.round(Math.random() * 180); // 0ms to 180ms
+
+            heading.style.setProperty('--drop-y', `${dropY.toFixed(1)}px`);
+            heading.style.setProperty('--drop-x', `${dropX.toFixed(1)}px`);
+            heading.style.setProperty('--drop-rot', `${dropRot.toFixed(1)}deg`);
+            heading.style.setProperty('--drop-dur', `${dur}ms`);
+            heading.style.setProperty('--drop-delay', `${delay}ms`);
+        }
+
+        if (prefersReducedMotion) {
+            headings.forEach(h => h.classList.add('is-landed'));
+        } else {
+            headings.forEach(randomizeHeadingDrop);
+
+            const headingObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        requestAnimationFrame(() => {
+                            entry.target.classList.add('is-landed');
+                        });
+                        headingObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            headings.forEach((heading) => headingObserver.observe(heading));
+        }
+
+        // Body paragraphs: scramble random characters and resolve one by one
+        const CHAR_POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
+        const bodyParagraphs = Array.from(document.querySelectorAll('main p')).filter(
+            (p) => !p.closest('.heading-drop') && p.textContent.trim().length > 0
+        );
+
+        function captureTextNodes(el) {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+            const nodes = [];
+            let current;
+            while ((current = walker.nextNode())) {
+                if (current.nodeValue.trim().length > 0) {
+                    nodes.push({ node: current, original: current.nodeValue });
+                }
+            }
+            return nodes;
+        }
+
+        function scrambleResolveParagraph(el) {
+            if (el.dataset.scramblesDone === '1') return;
+            el.dataset.scramblesDone = '1';
+
+            const entries = captureTextNodes(el);
+            if (!entries.length) return;
+
+            const totalChars = entries.reduce((sum, item) => sum + item.original.length, 0);
+            const duration = Math.min(1800, Math.max(650, totalChars * 12));
+            const startTime = performance.now();
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const resolvedCount = Math.floor(progress * totalChars);
+
+                let cursor = 0;
+                entries.forEach(({ node, original }) => {
+                    let out = '';
+                    for (let i = 0; i < original.length; i++) {
+                        const ch = original[i];
+                        if (/\s/.test(ch)) {
+                            out += ch;
+                        } else if (cursor < resolvedCount) {
+                            out += ch;
+                        } else {
+                            out += CHAR_POOL[Math.floor(Math.random() * CHAR_POOL.length)];
+                        }
+                        cursor++;
+                    }
+                    node.nodeValue = out;
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    entries.forEach(({ node, original }) => {
+                        node.nodeValue = original;
+                    });
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        if (!prefersReducedMotion) {
+            const paragraphObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        scrambleResolveParagraph(entry.target);
+                        paragraphObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            bodyParagraphs.forEach((p) => paragraphObserver.observe(p));
+        }
+
         // Hollow Circle Cursor + Sticky/Magnetic Text Effect (desktop only)
         const isFinePointer = window.matchMedia('(pointer: fine)').matches;
         if (isFinePointer) {
@@ -871,4 +1007,3 @@
     </script>
 </body>
 </html>
-```[cite: 1]
