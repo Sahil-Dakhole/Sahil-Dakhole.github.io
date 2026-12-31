@@ -15,6 +15,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -22,11 +23,24 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        zinc: {
-                            950: '#09090b',
+                        eggwhite: {
+                            DEFAULT: '#F9F6F0',
+                            soft: '#F2ECE1',
+                            card: 'rgba(255, 253, 249, 0.78)',
                         },
-                        slate: {
-                            950: '#020617',
+                        pastel: {
+                            lavender: '#8B7EC8',
+                            lavenderLight: '#E8E3F7',
+                            sage: '#6E9E8D',
+                            sageLight: '#E1F0EA',
+                            peach: '#E09F87',
+                            peachLight: '#F9EAE4',
+                            sky: '#6FA3C2',
+                            skyLight: '#E2EFF6',
+                        },
+                        ink: {
+                            DEFAULT: '#2B2825',
+                            muted: '#6B655E',
                         }
                     }
                 }
@@ -37,45 +51,135 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Prevent flash of wrong theme -->
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+
     <style>
-        /* Custom subtle grid & ambient gradient background */
+        /* Default Light Mode: Egg Off-White & Pastel */
+        :root {
+            --bg: #F9F6F0;
+            --text: #2B2825;
+            --grid-line: rgba(43, 40, 37, 0.045);
+            --card-bg: rgba(255, 253, 249, 0.78);
+            --card-bg-hover: rgba(255, 255, 255, 0.94);
+            --card-border: rgba(43, 40, 37, 0.08);
+            --card-border-hover: rgba(139, 126, 200, 0.45);
+            --card-shadow-hover: 0 14px 32px -12px rgba(139, 126, 200, 0.22);
+            --cursor-color: #2B2825;
+            --cursor-active-bg: rgba(139, 126, 200, 0.12);
+        }
+
+        /* Dark Mode */
+        html.dark {
+            --bg: #141417;
+            --text: #F2EFE9;
+            --grid-line: rgba(255, 255, 255, 0.035);
+            --card-bg: rgba(28, 28, 33, 0.68);
+            --card-bg-hover: rgba(34, 34, 41, 0.88);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-border-hover: rgba(168, 155, 224, 0.4);
+            --card-shadow-hover: 0 14px 32px -12px rgba(139, 126, 200, 0.18);
+            --cursor-color: #F2EFE9;
+            --cursor-active-bg: rgba(168, 155, 224, 0.16);
+        }
+
         body {
-            background-color: #020617;
-            color: #f8fafc;
+            background-color: var(--bg);
+            color: var(--text);
             overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* Hide native cursor on desktop devices with a fine pointer */
+        @media (pointer: fine) {
+            body, a, button, input, textarea, [data-sticky] {
+                cursor: none !important;
+            }
         }
 
         .bg-grid-pattern {
             background-size: 40px 40px;
             background-image:
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
             mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
             -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
         }
 
         .glass-card {
-            background: rgba(24, 24, 27, 0.6);
+            background: var(--card-bg);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid var(--card-border);
+            transition: background 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .glass-card:hover {
-            border-color: rgba(99, 102, 241, 0.35);
-            background: rgba(24, 24, 27, 0.8);
+            border-color: var(--card-border-hover);
+            background: var(--card-bg-hover);
             transform: translateY(-2px);
-            box-shadow: 0 12px 30px -10px rgba(99, 102, 241, 0.15);
+            box-shadow: var(--card-shadow-hover);
         }
 
         /* Subtle glow animation */
         @keyframes pulse-glow {
-            0%, 100% { opacity: 0.35; transform: scale(1); }
-            50% { opacity: 0.55; transform: scale(1.05); }
+            0%, 100% { opacity: 0.45; transform: scale(1); }
+            50% { opacity: 0.65; transform: scale(1.05); }
         }
         .animate-glow {
-            animation: pulse-glow 8s ease-in-out infinite;
+            animation: pulse-glow 9s ease-in-out infinite;
+        }
+
+        /* Hollow Circle Cursor */
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 28px;
+            height: 28px;
+            border: 1.5px solid var(--cursor-color);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        background-color 0.25s ease,
+                        border-color 0.25s ease,
+                        opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        #custom-cursor.is-visible {
+            opacity: 1;
+        }
+
+        #custom-cursor.is-hovering {
+            width: 52px;
+            height: 52px;
+            background-color: var(--cursor-active-bg);
+            border-color: #8B7EC8;
+        }
+
+        /* Sticky / magnetic text transition */
+        .sticky-item {
+            display: inline-block;
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+
+        /* Hide custom cursor on touch devices */
+        @media (pointer: coarse) {
+            #custom-cursor {
+                display: none !important;
+            }
         }
 
         /* Toast transition */
@@ -84,50 +188,67 @@
         }
     </style>
 </head>
-<body class="font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="font-sans antialiased selection:bg-pastel-lavender/25 selection:text-ink dark:selection:text-white">
 
-    <!-- Ambient Background Elements -->
-    <div class="fixed inset-0 pointer-events-none z-0">
+    <!-- Hollow Circle Custom Cursor -->
+    <div id="custom-cursor" aria-hidden="true"></div>
+
+    <!-- Ambient Pastel Background Elements -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div class="absolute inset-0 bg-grid-pattern"></div>
-        <div class="absolute top-[-10%] left-[20%] w-[35rem] h-[35rem] bg-indigo-600/20 rounded-full blur-[120px] animate-glow"></div>
-        <div class="absolute top-[15%] right-[15%] w-[28rem] h-[28rem] bg-cyan-500/15 rounded-full blur-[120px] animate-glow" style="animation-delay: -4s;"></div>
+        <div class="absolute top-[-12%] left-[12%] w-[36rem] h-[36rem] bg-pastel-lavenderLight dark:bg-pastel-lavender/15 rounded-full blur-[110px] animate-glow"></div>
+        <div class="absolute top-[18%] right-[10%] w-[30rem] h-[30rem] bg-pastel-peachLight dark:bg-pastel-peach/12 rounded-full blur-[110px] animate-glow" style="animation-delay: -3s;"></div>
+        <div class="absolute bottom-[5%] left-[30%] w-[32rem] h-[32rem] bg-pastel-sageLight dark:bg-pastel-sage/12 rounded-full blur-[120px] animate-glow" style="animation-delay: -6s;"></div>
     </div>
 
     <!-- Sticky Navigation Bar -->
-    <header class="sticky top-0 z-50 border-b border-white/5 bg-zinc-950/75 backdrop-blur-xl">
+    <header class="sticky top-0 z-50 border-b border-ink/10 dark:border-white/5 bg-eggwhite/80 dark:bg-[#141417]/80 backdrop-blur-xl transition-colors duration-300">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <!-- Brand / Logo -->
             <a href="#" class="flex items-center gap-2.5 group">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-zinc-950 font-mono font-bold text-sm shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-pastel-lavender to-pastel-sage flex items-center justify-center text-white font-mono font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
                     SD
                 </div>
-                <span class="font-semibold tracking-tight text-zinc-100 group-hover:text-white transition-colors">
+                <span class="sticky-item font-semibold tracking-tight text-ink dark:text-zinc-100">
                     Sahil Dakhole
                 </span>
             </a>
 
             <!-- Desktop Nav Links -->
             <nav class="hidden md:flex items-center gap-1">
-                <a href="#about" class="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/5 transition-all">About</a>
-                <a href="#projects" class="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/5 transition-all">Projects</a>
-                <a href="#experience" class="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/5 transition-all">Experience</a>
-                <a href="#skills" class="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/5 transition-all">Skills</a>
-                <a href="#contact" class="ml-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg shadow-indigo-500/20 transition-all">Contact</a>
+                <a href="#about" class="sticky-item px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-100 hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">About</a>
+                <a href="#projects" class="sticky-item px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-100 hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">Projects</a>
+                <a href="#experience" class="sticky-item px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-100 hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">Experience</a>
+                <a href="#skills" class="sticky-item px-3.5 py-2 rounded-lg text-sm font-medium text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-zinc-100 hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">Skills</a>
+
+                <!-- Dark Mode Toggle (Desktop) -->
+                <button id="theme-toggle" type="button" aria-label="Toggle Dark Mode" class="ml-2 p-2 rounded-lg border border-ink/10 dark:border-white/10 bg-white/60 dark:bg-white/5 text-ink dark:text-zinc-200 hover:bg-pastel-lavenderLight dark:hover:bg-white/10 transition-colors">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+
+                <a href="#contact" class="ml-2 px-4 py-2 rounded-lg text-sm font-medium bg-pastel-lavender hover:bg-[#7b6db8] text-white shadow-sm transition-colors">Contact</a>
             </nav>
 
-            <!-- Mobile Menu Button -->
-            <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
-                <i data-lucide="menu" class="w-5 h-5" id="menu-icon"></i>
-            </button>
+            <!-- Mobile Controls -->
+            <div class="flex md:hidden items-center gap-2">
+                <button id="theme-toggle-mobile" type="button" aria-label="Toggle Dark Mode" class="p-2 rounded-lg border border-ink/10 dark:border-white/10 bg-white/60 dark:bg-white/5 text-ink dark:text-zinc-200">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="p-2 rounded-lg text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-white hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">
+                    <i data-lucide="menu" class="w-5 h-5" id="menu-icon"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Mobile Menu Dropdown -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 bg-zinc-950/95 backdrop-blur-xl px-4 py-3 space-y-1">
-            <a href="#about" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5">About</a>
-            <a href="#projects" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5">Projects</a>
-            <a href="#experience" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5">Experience</a>
-            <a href="#skills" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5">Skills</a>
-            <a href="#contact" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10">Contact</a>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-ink/10 dark:border-white/5 bg-eggwhite/95 dark:bg-[#141417]/95 backdrop-blur-xl px-4 py-3 space-y-1">
+            <a href="#about" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-ink dark:text-zinc-300 hover:bg-ink/5 dark:hover:bg-white/5">About</a>
+            <a href="#projects" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-ink dark:text-zinc-300 hover:bg-ink/5 dark:hover:bg-white/5">Projects</a>
+            <a href="#experience" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-ink dark:text-zinc-300 hover:bg-ink/5 dark:hover:bg-white/5">Experience</a>
+            <a href="#skills" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-ink dark:text-zinc-300 hover:bg-ink/5 dark:hover:bg-white/5">Skills</a>
+            <a href="#contact" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-pastel-lavender hover:bg-pastel-lavenderLight/60 dark:hover:bg-pastel-lavender/10">Contact</a>
         </div>
     </header>
 
@@ -136,58 +257,58 @@
         <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-20 md:pt-28 md:pb-28">
             <div class="max-w-3xl">
                 <!-- Status / Quick Highlight Pill -->
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-cyan-300 mb-6">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Available for Applied AI & Data Science Roles
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pastel-sageLight/80 dark:bg-pastel-sage/15 border border-pastel-sage/30 text-xs font-mono text-[#3d6b5b] dark:text-emerald-300 mb-6">
+                    <span class="w-2 h-2 rounded-full bg-pastel-sage animate-pulse"></span>
+                    Available for Applied AI &amp; Data Science Roles
                 </div>
 
                 <!-- Headline -->
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
-                    Sahil Dakhole
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-ink dark:text-white leading-[1.1]">
+                    <span class="sticky-item">Sahil Dakhole</span>
                 </h1>
 
                 <!-- Role / Tagline -->
-                <p class="mt-3 text-xl sm:text-2xl font-semibold bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">
-                    Applied Data Scientist &amp; AI Engineer
+                <p class="mt-3 text-xl sm:text-2xl font-semibold bg-gradient-to-r from-pastel-lavender via-pastel-sky to-pastel-sage bg-clip-text text-transparent">
+                    <span class="sticky-item">Applied Data Scientist &amp; AI Engineer</span>
                 </p>
 
                 <!-- Subheadline -->
-                <p class="mt-5 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl">
+                <p class="mt-5 text-base sm:text-lg text-ink-muted dark:text-zinc-400 leading-relaxed max-w-2xl">
                     Building scalable ML architectures, computer vision systems, and trustworthy AI—from recommendation engines to multi-class medical image classification.
                 </p>
 
                 <!-- CTA Buttons -->
                 <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-medium text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-95">
+                    <a href="#projects" class="sticky-item inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-pastel-lavender hover:bg-[#7b6db8] text-white font-medium text-sm shadow-md shadow-pastel-lavender/25 transition-colors active:scale-95">
                         View Projects
                         <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
                     </a>
-                    <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-100 font-medium text-sm transition-all active:scale-95">
+                    <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-ink/10 dark:border-white/10 text-ink dark:text-zinc-100 font-medium text-sm transition-colors active:scale-95">
                         <i data-lucide="github" class="w-4 h-4"></i>
                         GitHub
                     </a>
-                    <a href="https://www.linkedin.com/in/sahil-dakhole/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-100 font-medium text-sm transition-all active:scale-95">
-                        <i data-lucide="linkedin" class="w-4 h-4 text-cyan-400"></i>
+                    <a href="https://www.linkedin.com/in/sahil-dakhole/" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-ink/10 dark:border-white/10 text-ink dark:text-zinc-100 font-medium text-sm transition-colors active:scale-95">
+                        <i data-lucide="linkedin" class="w-4 h-4 text-pastel-sky"></i>
                         LinkedIn
                     </a>
-                    <button id="hero-copy-email-btn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-transparent hover:bg-white/5 border border-white/10 text-zinc-300 hover:text-white font-medium text-sm transition-all active:scale-95">
-                        <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+                    <button id="hero-copy-email-btn" type="button" class="sticky-item inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-transparent hover:bg-ink/5 dark:hover:bg-white/5 border border-ink/15 dark:border-white/10 text-ink-muted dark:text-zinc-300 hover:text-ink dark:hover:text-white font-medium text-sm transition-colors active:scale-95">
+                        <i data-lucide="copy" class="w-4 h-4 text-pastel-lavender"></i>
                         Copy Email
                     </button>
                 </div>
 
                 <!-- Quick Highlight Badges -->
                 <div class="mt-10 flex flex-wrap gap-2.5">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs font-medium text-zinc-300">
-                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-300">
+                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-pastel-lavender"></i>
                         Computer Technology Graduate (YCCE, 2026)
                     </div>
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs font-medium text-zinc-300">
-                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-300">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-pastel-sky"></i>
                         Co-authored B.Tech Thesis
                     </div>
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs font-medium text-zinc-300">
-                        <i data-lucide="briefcase" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-300">
+                        <i data-lucide="briefcase" class="w-3.5 h-3.5 text-pastel-sage"></i>
                         3 Internships
                     </div>
                 </div>
@@ -195,13 +316,13 @@
         </section>
 
         <!-- 2. Featured Projects Section -->
-        <section id="projects" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/5">
+        <section id="projects" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
                 <div>
-                    <p class="font-mono text-xs uppercase tracking-widest text-indigo-400 mb-2">// Featured Work</p>
-                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Projects</h2>
+                    <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Featured Work</p>
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Projects</span></h2>
                 </div>
-                <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 hover:text-cyan-300 transition-colors">
+                <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted dark:text-zinc-400 hover:text-pastel-lavender dark:hover:text-pastel-sky transition-colors">
                     Explore all repositories
                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 </a>
@@ -212,28 +333,28 @@
                 <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-400">
+                            <div class="w-10 h-10 rounded-xl bg-pastel-lavenderLight dark:bg-pastel-lavender/15 border border-pastel-lavender/25 flex items-center justify-center text-pastel-lavender">
                                 <i data-lucide="sparkles" class="w-5 h-5"></i>
                             </div>
-                            <a href="https://github.com/Sahil-Dakhole/taste-twin" target="_blank" rel="noopener noreferrer" aria-label="Taste Twin GitHub Repository" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+                            <a href="https://github.com/Sahil-Dakhole/taste-twin" target="_blank" rel="noopener noreferrer" aria-label="Taste Twin GitHub Repository" class="p-2 rounded-lg text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-white hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">
                                 <i data-lucide="github" class="w-4 h-4"></i>
                             </a>
                         </div>
-                        <h3 class="text-lg font-bold text-white mb-2">Taste Twin</h3>
-                        <p class="text-xs font-mono text-cyan-400 mb-3">Recommendation Engine</p>
-                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
-                            Dual-engine movie and taste recommender combining mathematical similarity (<code class="font-mono text-xs text-zinc-200 bg-white/5 px-1 py-0.5 rounded">math_engine.py</code>) and ML models (<code class="font-mono text-xs text-zinc-200 bg-white/5 px-1 py-0.5 rounded">ml_engine.py</code>), complete with evaluation metrics (<code class="font-mono text-xs text-zinc-200 bg-white/5 px-1 py-0.5 rounded">evaluator.py</code>), a CLI, and a web interface.
+                        <h3 class="text-lg font-bold text-ink dark:text-white mb-2"><span class="sticky-item">Taste Twin</span></h3>
+                        <p class="text-xs font-mono text-pastel-sky mb-3">Recommendation Engine</p>
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed mb-6">
+                            Dual-engine movie and taste recommender combining mathematical similarity (<code class="font-mono text-xs text-ink dark:text-zinc-200 bg-ink/5 dark:bg-white/5 px-1 py-0.5 rounded">math_engine.py</code>) and ML models (<code class="font-mono text-xs text-ink dark:text-zinc-200 bg-ink/5 dark:bg-white/5 px-1 py-0.5 rounded">ml_engine.py</code>), complete with evaluation metrics (<code class="font-mono text-xs text-ink dark:text-zinc-200 bg-ink/5 dark:bg-white/5 px-1 py-0.5 rounded">evaluator.py</code>), a CLI, and a web interface.
                         </p>
                     </div>
                     <div>
                         <div class="flex flex-wrap gap-1.5 mb-5">
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Python</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Recommendation Systems</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Linear Algebra</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">ML Evaluation</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">CLI &amp; Web</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Python</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Recommendation Systems</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Linear Algebra</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">ML Evaluation</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">CLI &amp; Web</span>
                         </div>
-                        <a href="https://github.com/Sahil-Dakhole/taste-twin" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+                        <a href="https://github.com/Sahil-Dakhole/taste-twin" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-1.5 text-sm font-medium text-pastel-lavender hover:opacity-80 transition-opacity">
                             GitHub Repo
                             <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                         </a>
@@ -244,27 +365,27 @@
                 <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+                            <div class="w-10 h-10 rounded-xl bg-pastel-skyLight dark:bg-pastel-sky/15 border border-pastel-sky/25 flex items-center justify-center text-pastel-sky">
                                 <i data-lucide="microscope" class="w-5 h-5"></i>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300">
+                            <span class="px-2.5 py-1 rounded-full bg-pastel-sageLight dark:bg-pastel-sage/15 border border-pastel-sage/30 text-[11px] font-mono text-[#3d6b5b] dark:text-emerald-300">
                                 94% Confidence
                             </span>
                         </div>
-                        <h3 class="text-lg font-bold text-white mb-2">Skin Cancer Detection (7 Classes)</h3>
-                        <p class="text-xs font-mono text-cyan-400 mb-3">Co-authored Undergraduate Thesis Project</p>
-                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                        <h3 class="text-lg font-bold text-ink dark:text-white mb-2"><span class="sticky-item">Skin Cancer Detection (7 Classes)</span></h3>
+                        <p class="text-xs font-mono text-pastel-sky mb-3">Co-authored Undergraduate Thesis Project</p>
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed mb-6">
                             Co-authored final-year undergraduate thesis project classifying 7 types of skin cancer with 94% confidence using deep learning, deployed as an interactive web app on Hugging Face Spaces.
                         </p>
                     </div>
                     <div>
                         <div class="flex flex-wrap gap-1.5 mb-5">
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Computer Vision</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Deep Learning</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Hugging Face Spaces</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Co-authored B.Tech Thesis</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Computer Vision</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Deep Learning</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Hugging Face Spaces</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Co-authored B.Tech Thesis</span>
                         </div>
-                        <a href="https://huggingface.co/spaces/bhd82/Skin_Cancer.Prediction" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-medium text-cyan-400 hover:text-cyan-300 transition-colors">
+                        <a href="https://huggingface.co/spaces/bhd82/Skin_Cancer.Prediction" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-1.5 text-sm font-medium text-pastel-sky hover:opacity-80 transition-opacity">
                             Live Demo
                             <i data-lucide="external-link" class="w-4 h-4"></i>
                         </a>
@@ -275,25 +396,25 @@
                 <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                            <div class="w-10 h-10 rounded-xl bg-pastel-sageLight dark:bg-pastel-sage/15 border border-pastel-sage/25 flex items-center justify-center text-pastel-sage">
                                 <i data-lucide="scan-face" class="w-5 h-5"></i>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-mono text-indigo-300">
+                            <span class="px-2.5 py-1 rounded-full bg-pastel-lavenderLight dark:bg-pastel-lavender/15 border border-pastel-lavender/30 text-[11px] font-mono text-[#5c4f99] dark:text-indigo-200">
                                 Anti-Spoofing
                             </span>
                         </div>
-                        <h3 class="text-lg font-bold text-white mb-2">AI Attendance System</h3>
-                        <p class="text-xs font-mono text-cyan-400 mb-3">With Anti-Spoofing</p>
-                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                        <h3 class="text-lg font-bold text-ink dark:text-white mb-2"><span class="sticky-item">AI Attendance System</span></h3>
+                        <p class="text-xs font-mono text-pastel-sky mb-3">With Anti-Spoofing</p>
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed mb-6">
                             Real-time employee facial recognition attendance system paired with liveness and anti-spoofing detection to identify and block AI-generated images, photos, and pre-recorded videos.
                         </p>
                     </div>
                     <div>
                         <div class="flex flex-wrap gap-1.5">
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Computer Vision</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Facial Recognition</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Anti-Spoofing</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Python</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Computer Vision</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Facial Recognition</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Anti-Spoofing</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Python</span>
                         </div>
                     </div>
                 </article>
@@ -302,26 +423,26 @@
                 <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-400">
+                            <div class="w-10 h-10 rounded-xl bg-pastel-peachLight dark:bg-pastel-peach/15 border border-pastel-peach/25 flex items-center justify-center text-pastel-peach">
                                 <i data-lucide="trending-up" class="w-5 h-5"></i>
                             </div>
-                            <a href="https://github.com/Sahil-Dakhole/Stock_Prediction" target="_blank" rel="noopener noreferrer" aria-label="Stock Prediction GitHub Repository" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+                            <a href="https://github.com/Sahil-Dakhole/Stock_Prediction" target="_blank" rel="noopener noreferrer" aria-label="Stock Prediction GitHub Repository" class="p-2 rounded-lg text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-white hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">
                                 <i data-lucide="github" class="w-4 h-4"></i>
                             </a>
                         </div>
-                        <h3 class="text-lg font-bold text-white mb-2">Stock Prediction Feature Engine</h3>
-                        <p class="text-xs font-mono text-cyan-400 mb-3">Financial Time Series</p>
-                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                        <h3 class="text-lg font-bold text-ink dark:text-white mb-2"><span class="sticky-item">Stock Prediction Feature Engine</span></h3>
+                        <p class="text-xs font-mono text-pastel-sky mb-3">Financial Time Series</p>
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed mb-6">
                             Dedicated feature engineering module built to tackle the noise and complexity of financial time-series data, transforming raw historical market data into structured inputs for stock market forecasting.
                         </p>
                     </div>
                     <div>
                         <div class="flex flex-wrap gap-1.5 mb-5">
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Python</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Time Series</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Feature Engineering</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Python</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Time Series</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Feature Engineering</span>
                         </div>
-                        <a href="https://github.com/Sahil-Dakhole/Stock_Prediction" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+                        <a href="https://github.com/Sahil-Dakhole/Stock_Prediction" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-1.5 text-sm font-medium text-pastel-peach hover:opacity-80 transition-opacity">
                             GitHub Repo
                             <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                         </a>
@@ -332,26 +453,26 @@
                 <article class="glass-card rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                            <div class="w-10 h-10 rounded-xl bg-pastel-sageLight dark:bg-pastel-sage/15 border border-pastel-sage/25 flex items-center justify-center text-pastel-sage">
                                 <i data-lucide="leaf" class="w-5 h-5"></i>
                             </div>
-                            <a href="https://github.com/Sahil-Dakhole/supply-chain-carbon-sim" target="_blank" rel="noopener noreferrer" aria-label="Supply Chain Carbon Simulator GitHub Repository" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+                            <a href="https://github.com/Sahil-Dakhole/supply-chain-carbon-sim" target="_blank" rel="noopener noreferrer" aria-label="Supply Chain Carbon Simulator GitHub Repository" class="p-2 rounded-lg text-ink-muted dark:text-zinc-400 hover:text-ink dark:hover:text-white hover:bg-ink/5 dark:hover:bg-white/5 transition-colors">
                                 <i data-lucide="github" class="w-4 h-4"></i>
                             </a>
                         </div>
-                        <h3 class="text-lg font-bold text-white mb-2">Supply Chain Carbon Simulator</h3>
-                        <p class="text-xs font-mono text-cyan-400 mb-3">Simulation &amp; Sustainability</p>
-                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                        <h3 class="text-lg font-bold text-ink dark:text-white mb-2"><span class="sticky-item">Supply Chain Carbon Simulator</span></h3>
+                        <p class="text-xs font-mono text-pastel-sky mb-3">Simulation &amp; Sustainability</p>
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed mb-6">
                             Simulation tool that models supply chain flows and tracks Scope 1–3 carbon emissions across routing, inventory, and energy scenarios.
                         </p>
                     </div>
                     <div>
                         <div class="flex flex-wrap gap-1.5 mb-5">
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Python</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Simulation</span>
-                            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-zinc-300">Scope 1–3 Emissions</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Python</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Simulation</span>
+                            <span class="px-2.5 py-1 rounded-md bg-eggwhite-soft dark:bg-white/5 border border-ink/5 dark:border-white/5 text-[11px] font-mono text-ink-muted dark:text-zinc-300">Scope 1–3 Emissions</span>
                         </div>
-                        <a href="https://github.com/Sahil-Dakhole/supply-chain-carbon-sim" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
+                        <a href="https://github.com/Sahil-Dakhole/supply-chain-carbon-sim" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-1.5 text-sm font-medium text-pastel-sage hover:opacity-80 transition-opacity">
                             GitHub Repo
                             <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                         </a>
@@ -361,24 +482,24 @@
         </section>
 
         <!-- 3. Internships & Experience Section (Vertical Timeline) -->
-        <section id="experience" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/5">
+        <section id="experience" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="mb-12">
-                <p class="font-mono text-xs uppercase tracking-widest text-indigo-400 mb-2">// Experience</p>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Internships &amp; Experience</h2>
+                <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Experience</p>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Internships &amp; Experience</span></h2>
             </div>
 
-            <div class="relative border-l border-white/10 ml-3 sm:ml-4 space-y-10">
+            <div class="relative border-l border-ink/15 dark:border-white/10 ml-3 sm:ml-4 space-y-10">
                 <!-- Internship 1 -->
                 <div class="relative pl-8 sm:pl-10">
-                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-950 border-2 border-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.6)]"></span>
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-eggwhite dark:bg-[#141417] border-2 border-pastel-lavender shadow-sm"></span>
                     <div class="glass-card rounded-2xl p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                            <h3 class="text-lg font-bold text-white">AI Software Engineering Intern</h3>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-xs font-mono text-indigo-300 w-fit">
+                            <h3 class="text-lg font-bold text-ink dark:text-white"><span class="sticky-item">AI Software Engineering Intern</span></h3>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-lavenderLight dark:bg-pastel-lavender/15 border border-pastel-lavender/25 text-xs font-mono text-[#5c4f99] dark:text-indigo-200 w-fit">
                                 Computer Vision &amp; AI
                             </span>
                         </div>
-                        <p class="text-sm text-zinc-400 leading-relaxed">
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed">
                             Built an employee facial recognition attendance system with anti-spoofing detection to identify AI-generated images, pre-recorded videos, and photos.
                         </p>
                     </div>
@@ -386,15 +507,15 @@
 
                 <!-- Internship 2 -->
                 <div class="relative pl-8 sm:pl-10">
-                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-950 border-2 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.5)]"></span>
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-eggwhite dark:bg-[#141417] border-2 border-pastel-sky shadow-sm"></span>
                     <div class="glass-card rounded-2xl p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                            <h3 class="text-lg font-bold text-white">Data Analyst Intern</h3>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-300 w-fit">
+                            <h3 class="text-lg font-bold text-ink dark:text-white"><span class="sticky-item">Data Analyst Intern</span></h3>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-skyLight dark:bg-pastel-sky/15 border border-pastel-sky/25 text-xs font-mono text-[#3d6c87] dark:text-sky-200 w-fit">
                                 Data Pipelines &amp; Analytics
                             </span>
                         </div>
-                        <p class="text-sm text-zinc-400 leading-relaxed">
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed">
                             Handled end-to-end data pipelines including data gathering, filtering, preprocessing, missing-value imputation, and data visualization.
                         </p>
                     </div>
@@ -402,15 +523,15 @@
 
                 <!-- Internship 3 -->
                 <div class="relative pl-8 sm:pl-10">
-                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-950 border-2 border-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.5)]"></span>
+                    <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-eggwhite dark:bg-[#141417] border-2 border-pastel-sage shadow-sm"></span>
                     <div class="glass-card rounded-2xl p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                            <h3 class="text-lg font-bold text-white">Web Development Intern</h3>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-300 w-fit">
+                            <h3 class="text-lg font-bold text-ink dark:text-white"><span class="sticky-item">Web Development Intern</span></h3>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-sageLight dark:bg-pastel-sage/15 border border-pastel-sage/25 text-xs font-mono text-[#3d6b5b] dark:text-emerald-200 w-fit">
                                 Frontend &amp; Delivery
                             </span>
                         </div>
-                        <p class="text-sm text-zinc-400 leading-relaxed">
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed">
                             Designed and built a production website for a business client.
                         </p>
                     </div>
@@ -419,20 +540,20 @@
         </section>
 
         <!-- 4. About Me & Education Section -->
-        <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/5">
+        <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="mb-12">
-                <p class="font-mono text-xs uppercase tracking-widest text-indigo-400 mb-2">// Background</p>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">About Me &amp; Education</h2>
+                <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Background</p>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">About Me &amp; Education</span></h2>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Bio -->
                 <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-center">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <i data-lucide="user" class="w-4 h-4 text-indigo-400"></i>
-                        Who I Am
+                    <h3 class="text-lg font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="user" class="w-4 h-4 text-pastel-lavender"></i>
+                        <span class="sticky-item">Who I Am</span>
                     </h3>
-                    <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                    <p class="text-sm sm:text-base text-ink-muted dark:text-zinc-400 leading-relaxed">
                         Computer Technology graduate (2026) from Yeshwantrao Chavan College of Engineering (YCCE), Nagpur, focused on core applied technology, computer vision, and trustworthy ML systems. Strong mathematical foundation with coursework including Mathematical Foundation of Data Analytics (MFDA).
                     </p>
                 </div>
@@ -441,26 +562,26 @@
                 <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <!-- Education Card -->
                     <div class="glass-card rounded-2xl p-6">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-400 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-pastel-lavenderLight dark:bg-pastel-lavender/15 border border-pastel-lavender/25 flex items-center justify-center text-pastel-lavender mb-4">
                             <i data-lucide="graduation-cap" class="w-5 h-5"></i>
                         </div>
-                        <p class="font-mono text-xs text-cyan-400 mb-1">Class of 2026</p>
-                        <h3 class="text-base font-bold text-white mb-2">Bachelor's in Computer Technology</h3>
-                        <p class="text-sm font-medium text-zinc-300 mb-3">Yeshwantrao Chavan College of Engineering (YCCE), Nagpur</p>
-                        <p class="text-xs text-zinc-400 leading-relaxed">
-                            Strong mathematical foundation with coursework including <span class="text-zinc-200">Mathematical Foundation of Data Analytics (MFDA)</span>.
+                        <p class="font-mono text-xs text-pastel-sky mb-1">Class of 2026</p>
+                        <h3 class="text-base font-bold text-ink dark:text-white mb-2"><span class="sticky-item">Bachelor's in Computer Technology</span></h3>
+                        <p class="text-sm font-medium text-ink dark:text-zinc-300 mb-3">Yeshwantrao Chavan College of Engineering (YCCE), Nagpur</p>
+                        <p class="text-xs text-ink-muted dark:text-zinc-400 leading-relaxed">
+                            Strong mathematical foundation with coursework including <span class="text-ink dark:text-zinc-200 font-medium">Mathematical Foundation of Data Analytics (MFDA)</span>.
                         </p>
                     </div>
 
                     <!-- Thesis Highlight Card -->
                     <div class="glass-card rounded-2xl p-6">
-                        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-400 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-pastel-peachLight dark:bg-pastel-peach/15 border border-pastel-peach/25 flex items-center justify-center text-pastel-peach mb-4">
                             <i data-lucide="file-text" class="w-5 h-5"></i>
                         </div>
-                        <p class="font-mono text-xs text-emerald-400 mb-1">Co-authored Undergraduate Thesis</p>
-                        <h3 class="text-base font-bold text-white mb-2">Thesis Highlight</h3>
-                        <p class="text-sm text-zinc-400 leading-relaxed">
-                            Co-authored final-year undergraduate thesis on multi-class skin cancer classification (<span class="text-zinc-200">94% confidence across 7 classes</span>), deployed live on <a href="https://huggingface.co/spaces/bhd82/Skin_Cancer.Prediction" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">Hugging Face Spaces</a>.
+                        <p class="font-mono text-xs text-pastel-sage mb-1">Co-authored Undergraduate Thesis</p>
+                        <h3 class="text-base font-bold text-ink dark:text-white mb-2"><span class="sticky-item">Thesis Highlight</span></h3>
+                        <p class="text-sm text-ink-muted dark:text-zinc-400 leading-relaxed">
+                            Co-authored final-year undergraduate thesis on multi-class skin cancer classification (<span class="text-ink dark:text-zinc-200 font-medium">94% confidence across 7 classes</span>), deployed live on <a href="https://huggingface.co/spaces/bhd82/Skin_Cancer.Prediction" target="_blank" rel="noopener noreferrer" class="text-pastel-sky hover:opacity-80 underline underline-offset-2">Hugging Face Spaces</a>.
                         </p>
                     </div>
                 </div>
@@ -468,85 +589,85 @@
         </section>
 
         <!-- 5. Technical Skills Section -->
-        <section id="skills" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/5">
+        <section id="skills" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="mb-12">
-                <p class="font-mono text-xs uppercase tracking-widest text-indigo-400 mb-2">// Toolkit</p>
-                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Technical Skills</h2>
+                <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Toolkit</p>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white"><span class="sticky-item">Technical Skills</span></h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Group 1 -->
                 <div class="glass-card rounded-2xl p-6">
-                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <i data-lucide="cpu" class="w-4 h-4 text-indigo-400"></i>
-                        AI / ML &amp; Computer Vision
+                    <h3 class="text-sm font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4 text-pastel-lavender"></i>
+                        <span class="sticky-item">AI / ML &amp; Computer Vision</span>
                     </h3>
                     <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-indigo-500/40 transition-colors">Computer Vision</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-indigo-500/40 transition-colors">Facial Recognition</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-indigo-500/40 transition-colors">Anti-Spoofing</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-indigo-500/40 transition-colors">Deep Learning</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-indigo-500/40 transition-colors">Recommendation Systems</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-indigo-500/40 transition-colors">Model Evaluation</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-lavender/50 transition-colors">Computer Vision</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-lavender/50 transition-colors">Facial Recognition</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-lavender/50 transition-colors">Anti-Spoofing</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-lavender/50 transition-colors">Deep Learning</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-lavender/50 transition-colors">Recommendation Systems</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-lavender/50 transition-colors">Model Evaluation</span>
                     </div>
                 </div>
 
                 <!-- Group 2 -->
                 <div class="glass-card rounded-2xl p-6">
-                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-400"></i>
-                        Data &amp; Mathematics
+                    <h3 class="text-sm font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-pastel-sky"></i>
+                        <span class="sticky-item">Data &amp; Mathematics</span>
                     </h3>
                     <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-cyan-500/40 transition-colors">Python</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-cyan-500/40 transition-colors">Data Preprocessing</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-cyan-500/40 transition-colors">Data Visualization</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-cyan-500/40 transition-colors">Applied Statistics</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-cyan-500/40 transition-colors">Linear Algebra</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sky/50 transition-colors">Python</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sky/50 transition-colors">Data Preprocessing</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sky/50 transition-colors">Data Visualization</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sky/50 transition-colors">Applied Statistics</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sky/50 transition-colors">Linear Algebra</span>
                     </div>
                 </div>
 
                 <!-- Group 3 -->
                 <div class="glass-card rounded-2xl p-6">
-                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
-                        Web &amp; Engineering Tools
+                    <h3 class="text-sm font-bold text-ink dark:text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="terminal" class="w-4 h-4 text-pastel-sage"></i>
+                        <span class="sticky-item">Web &amp; Engineering Tools</span>
                     </h3>
                     <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-emerald-500/40 transition-colors">HTML/CSS/JS</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-emerald-500/40 transition-colors">Tailwind CSS</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-emerald-500/40 transition-colors">Git &amp; GitHub</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-emerald-500/40 transition-colors">Hugging Face Spaces</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-emerald-500/40 transition-colors">CLI Tooling</span>
-                        <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:border-emerald-500/40 transition-colors">REST APIs</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sage/50 transition-colors">HTML/CSS/JS</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sage/50 transition-colors">Tailwind CSS</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sage/50 transition-colors">Git &amp; GitHub</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sage/50 transition-colors">Hugging Face Spaces</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sage/50 transition-colors">CLI Tooling</span>
+                        <span class="sticky-item px-3 py-1.5 rounded-lg bg-eggwhite-soft dark:bg-white/5 border border-ink/10 dark:border-white/10 text-xs font-medium text-ink dark:text-zinc-200 hover:border-pastel-sage/50 transition-colors">REST APIs</span>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- 6. Contact Section -->
-        <section id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/5">
+        <section id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ink/10 dark:border-white/5">
             <div class="glass-card rounded-3xl p-8 sm:p-10 md:p-12">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
                     <!-- Left: CTA & Links -->
                     <div>
-                        <p class="font-mono text-xs uppercase tracking-widest text-indigo-400 mb-2">// Get In Touch</p>
-                        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">Let's build something intelligent.</h2>
-                        <p class="text-sm sm:text-base text-zinc-400 leading-relaxed mb-8">
+                        <p class="font-mono text-xs uppercase tracking-widest text-pastel-lavender mb-2">// Get In Touch</p>
+                        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-white mb-4"><span class="sticky-item">Let's build something intelligent.</span></h2>
+                        <p class="text-sm sm:text-base text-ink-muted dark:text-zinc-400 leading-relaxed mb-8">
                             Whether you have an Applied AI role, a computer vision project, or a research collaboration in mind—feel free to reach out.
                         </p>
 
                         <div class="flex flex-wrap gap-3">
-                            <button id="copy-email-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-zinc-200 transition-all active:scale-95">
-                                <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+                            <button id="copy-email-btn" type="button" class="sticky-item inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-ink/10 dark:border-white/10 text-sm font-medium text-ink dark:text-zinc-200 transition-colors active:scale-95">
+                                <i data-lucide="copy" class="w-4 h-4 text-pastel-lavender"></i>
                                 <span>Copy Email</span>
                             </button>
-                            <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-zinc-200 transition-all active:scale-95">
+                            <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-ink/10 dark:border-white/10 text-sm font-medium text-ink dark:text-zinc-200 transition-colors active:scale-95">
                                 <i data-lucide="github" class="w-4 h-4"></i>
                                 GitHub
                             </a>
-                            <a href="https://www.linkedin.com/in/sahil-dakhole/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-zinc-200 transition-all active:scale-95">
-                                <i data-lucide="linkedin" class="w-4 h-4 text-cyan-400"></i>
+                            <a href="https://www.linkedin.com/in/sahil-dakhole/" target="_blank" rel="noopener noreferrer" class="sticky-item inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-ink/10 dark:border-white/10 text-sm font-medium text-ink dark:text-zinc-200 transition-colors active:scale-95">
+                                <i data-lucide="linkedin" class="w-4 h-4 text-pastel-sky"></i>
                                 LinkedIn
                             </a>
                         </div>
@@ -556,19 +677,19 @@
                     <form id="contact-form" action="https://formspree.io/f/xwlbygjj" method="POST" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="name" class="block text-xs font-medium text-zinc-400 mb-1.5">Name</label>
-                                <input id="name" name="name" type="text" required placeholder="Your name" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                                <label for="name" class="block text-xs font-medium text-ink-muted dark:text-zinc-400 mb-1.5">Name</label>
+                                <input id="name" name="name" type="text" required placeholder="Your name" class="w-full px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#141417]/70 border border-ink/10 dark:border-white/10 text-sm text-ink dark:text-white placeholder-ink-muted/60 dark:placeholder-zinc-500 focus:outline-none focus:border-pastel-lavender transition-colors">
                             </div>
                             <div>
-                                <label for="email" class="block text-xs font-medium text-zinc-400 mb-1.5">Email</label>
-                                <input id="email" name="email" type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                                <label for="email" class="block text-xs font-medium text-ink-muted dark:text-zinc-400 mb-1.5">Email</label>
+                                <input id="email" name="email" type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#141417]/70 border border-ink/10 dark:border-white/10 text-sm text-ink dark:text-white placeholder-ink-muted/60 dark:placeholder-zinc-500 focus:outline-none focus:border-pastel-lavender transition-colors">
                             </div>
                         </div>
                         <div>
-                            <label for="message" class="block text-xs font-medium text-zinc-400 mb-1.5">Message</label>
-                            <textarea id="message" name="message" rows="4" required placeholder="Tell me about your project or opportunity..." class="w-full px-4 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 transition-colors resize-none"></textarea>
+                            <label for="message" class="block text-xs font-medium text-ink-muted dark:text-zinc-400 mb-1.5">Message</label>
+                            <textarea id="message" name="message" rows="4" required placeholder="Tell me about your project or opportunity..." class="w-full px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#141417]/70 border border-ink/10 dark:border-white/10 text-sm text-ink dark:text-white placeholder-ink-muted/60 dark:placeholder-zinc-500 focus:outline-none focus:border-pastel-lavender transition-colors resize-none"></textarea>
                         </div>
-                        <button id="contact-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium text-sm shadow-lg shadow-indigo-500/20 transition-all active:scale-95">
+                        <button id="contact-submit-btn" type="submit" class="sticky-item w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-pastel-lavender hover:bg-[#7b6db8] disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium text-sm shadow-md shadow-pastel-lavender/20 transition-colors active:scale-95">
                             <span>Send Message</span>
                             <i data-lucide="send" class="w-4 h-4"></i>
                         </button>
@@ -579,27 +700,39 @@
     </main>
 
     <!-- Footer -->
-    <footer class="relative z-10 border-t border-white/5 py-8">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+    <footer class="relative z-10 border-t border-ink/10 dark:border-white/5 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted dark:text-zinc-500">
             <p>© 2026 Sahil Dakhole. Built with precision.</p>
             <div class="flex items-center gap-4">
-                <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition-colors">GitHub</a>
-                <a href="https://www.linkedin.com/in/sahil-dakhole/" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition-colors">LinkedIn</a>
-                <a href="#projects" class="hover:text-zinc-300 transition-colors">Projects</a>
-                <a href="#about" class="hover:text-zinc-300 transition-colors">About</a>
+                <a href="https://github.com/Sahil-Dakhole" target="_blank" rel="noopener noreferrer" class="sticky-item hover:text-ink dark:hover:text-zinc-300 transition-colors">GitHub</a>
+                <a href="https://www.linkedin.com/in/sahil-dakhole/" target="_blank" rel="noopener noreferrer" class="sticky-item hover:text-ink dark:hover:text-zinc-300 transition-colors">LinkedIn</a>
+                <a href="#projects" class="sticky-item hover:text-ink dark:hover:text-zinc-300 transition-colors">Projects</a>
+                <a href="#about" class="sticky-item hover:text-ink dark:hover:text-zinc-300 transition-colors">About</a>
             </div>
         </div>
     </footer>
 
     <!-- Confirmation Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2.5 px-4 py-3 rounded-xl bg-zinc-900 border border-emerald-500/30 text-sm font-medium text-emerald-300 shadow-2xl">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-zinc-900 border border-pastel-sage/40 text-sm font-medium text-[#3d6b5b] dark:text-emerald-300 shadow-xl">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-pastel-sage"></i>
         <span id="toast-message">Action completed!</span>
     </div>
 
     <script>
         // Initialize Lucide icons
         lucide.createIcons();
+
+        // Dark Mode Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+        if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+        if (themeToggleMobile) themeToggleMobile.addEventListener('click', toggleTheme);
 
         // Mobile Menu Toggle
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -685,6 +818,57 @@
                 contactSubmitLabel.textContent = 'Send Message';
             }
         });
+
+        // Hollow Circle Cursor + Sticky/Magnetic Text Effect (desktop only)
+        const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+        if (isFinePointer) {
+            const cursor = document.getElementById('custom-cursor');
+            let mouseX = -100, mouseY = -100;
+            let cursorX = -100, cursorY = -100;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursor.classList.add('is-visible');
+            });
+
+            document.addEventListener('mouseleave', () => {
+                cursor.classList.remove('is-visible');
+            });
+
+            function animateCursor() {
+                cursorX += (mouseX - cursorX) * 0.2;
+                cursorY += (mouseY - cursorY) * 0.2;
+                cursor.style.left = `${cursorX}px`;
+                cursor.style.top = `${cursorY}px`;
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            // Expand cursor on interactive elements & apply sticky pull to .sticky-item
+            const interactiveEls = document.querySelectorAll('a, button, input, textarea, .sticky-item');
+            interactiveEls.forEach((el) => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('is-hovering'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('is-hovering'));
+            });
+
+            const stickyItems = document.querySelectorAll('.sticky-item');
+            stickyItems.forEach((item) => {
+                item.addEventListener('mousemove', (e) => {
+                    const rect = item.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    const deltaX = (e.clientX - centerX) * 0.22;
+                    const deltaY = (e.clientY - centerY) * 0.22;
+                    item.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                });
+
+                item.addEventListener('mouseleave', () => {
+                    item.style.transform = 'translate(0px, 0px)';
+                });
+            });
+        }
     </script>
 </body>
 </html>
+```[cite: 1]
